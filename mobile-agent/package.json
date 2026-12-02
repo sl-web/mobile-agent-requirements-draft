@@ -1,0 +1,24 @@
+{
+  "name": "mobile-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "移动端对话式任务助理 — P0 单机闭环",
+  "imports": {
+    "#protocol": "./packages/protocol/src/index.js",
+    "#crypto": "./packages/crypto/src/index.js",
+    "#channel": "./packages/channel/src/index.js"
+  },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning tests/run.js",
+    "cp": "node --disable-warning=ExperimentalWarning apps/control-plane/src/index.js",
+    "executor": "node --disable-warning=ExperimentalWarning apps/executor/src/index.js",
+    "seed": "node --disable-warning=ExperimentalWarning scripts/seed.js",
+    "demo": "node --disable-warning=ExperimentalWarning scripts/demo.js",
+    "serve": "node --disable-warning=ExperimentalWarning scripts/serve.js",
+    "fresh": "rm -rf data && npm run seed"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

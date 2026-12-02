@@ -1,0 +1,19 @@
+# 运行时数据（含设备密钥、会话数据库，不可入库）
+data/
+mobile-agent/data/
+
+# Android 模拟器数据与镜像（体积近 1GB）
+.android/
+
+# 工作区本地数据（会话记忆、工具上下文）
+.workbuddy/
+
+# 依赖
+node_modules/
+
+# 日志与临时文件
+*.log
+*.tmp
+.DS_Store
+
+# 注意：mobile-agent/demo-project/build/ 是演示用构建产物，需入库，故不忽略 build/

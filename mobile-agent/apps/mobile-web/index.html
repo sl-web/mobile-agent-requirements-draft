@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>任务助理 · 手机端原型</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="phone" id="app">
+  <div id="view" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-tab="inbox"><span class="ico">◫</span>收件箱</button>
+    <button class="tab" data-tab="tasks"><span class="ico">≡</span>任务</button>
+    <button class="tab" data-tab="settings"><span class="ico">⚙</span>设置</button>
+  </nav>
+  <button class="fab" id="fab" title="发起任务">+</button>
+  <div class="sheet-mask" id="mask"><div class="sheet" id="sheet"></div></div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

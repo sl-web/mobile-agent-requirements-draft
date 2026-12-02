@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手机预览 · 任务助理</title>
+<style>
+  :root{
+    --stage:#0d0f13; --stage2:#151a22;
+    --frame:#1b1e24; --bezel:#05070a;
+    --ink:#e8ecf3; --dim:#8b95a6; --line:#232833;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:radial-gradient(1200px 800px at 50% 0%, #1a2029 0%, var(--stage) 55%, #080a0d 100%);
+    color:var(--ink); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    display:flex; align-items:center; justify-content:center; gap:40px; overflow:hidden;
+  }
+  .stage{position:relative; display:flex; flex-direction:column; align-items:center; gap:14px}
+  .cap{font-size:12px; color:var(--dim); letter-spacing:.04em}
+  .cap b{color:var(--ink); font-weight:600}
+
+  /* 设备外壳 */
+  .device{
+    position:relative; width:390px; height:844px; padding:12px;
+    background:linear-gradient(160deg,#2a2f38,#14171c 40%,#0b0d11);
+    border-radius:62px;
+    box-shadow:0 40px 80px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.06),
+               inset 0 0 0 1px rgba(255,255,255,.05);
+    transform-origin:center center;
+  }
+  .device::after{ /* 侧键 */
+    content:""; position:absolute; right:-2px; top:180px; width:3px; height:88px;
+    background:linear-gradient(#3a4049,#1a1d22); border-radius:0 3px 3px 0;
+  }
+  .screen{
+    position:relative; width:100%; height:100%; border-radius:50px; overflow:hidden;
+    background:#000; box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  iframe{width:100%; height:100%; border:0; display:block; background:#0f1115}
+
+  /* 状态栏与灵动岛 */
+  .status{
+    position:absolute; inset:0 0 auto 0; height:52px; display:flex; align-items:center;
+    justify-content:space-between; padding:0 26px; pointer-events:none; z-index:3;
+    font-size:13px; font-weight:600; color:#fff; letter-spacing:.02em;
+    text-shadow:0 1px 2px rgba(0,0,0,.35);
+  }
+  .island{
+    position:absolute; top:11px; left:50%; transform:translateX(-50%);
+    width:112px; height:32px; background:#000; border-radius:20px; z-index:4;
+    box-shadow:0 0 0 1px rgba(255,255,255,.05);
+  }
+  .island::after{
+    content:""; position:absolute; right:12px; top:50%; transform:translateY(-50%);
+    width:8px; height:8px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #23303f, #0a0d12 70%);
+  }
+  .homebar{
+    position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
+    width:134px; height:5px; border-radius:3px; background:rgba(255,255,255,.5); z-index:3;
+    pointer-events:none;
+  }
+  .sig{display:flex; align-items:center; gap:5px}
+  .bars{display:flex; align-items:flex-end; gap:2px; height:11px}
+  .bars i{width:3px; background:#fff; border-radius:1px; opacity:.95}
+  .bars i:nth-child(1){height:4px} .bars i:nth-child(2){height:6px}
+  .bars i:nth-child(3){height:8px} .bars i:nth-child(4){height:11px}
+  .bat{width:24px; height:12px; border:1.5px solid rgba(255,255,255,.85); border-radius:3px; position:relative}
+  .bat::after{content:""; position:absolute; right:-3.5px; top:3px; width:2px; height:6px; background:rgba(255,255,255,.85); border-radius:0 1px 1px 0}
+  .bat i{position:absolute; inset:2px; width:70%; background:#fff; border-radius:1.5px}
+
+  /* 右侧控制区 */
+  .panel{width:250px; display:flex; flex-direction:column; gap:18px}
+  .panel h1{font-size:15px; margin:0 0 2px; font-weight:650}
+  .panel p{margin:0; font-size:12.5px; color:var(--dim); line-height:1.7}
+  .group{display:flex; flex-direction:column; gap:8px}
+  .group .lbl{font-size:11px; color:#6f7a8b; letter-spacing:.08em; text-transform:uppercase}
+  .seg{display:flex; background:var(--stage2); border:1px solid var(--line); border-radius:10px; padding:3px; gap:3px}
+  .seg button{
+    flex:1; background:transparent; border:0; color:var(--dim); font:inherit; font-size:12.5px;
+    padding:7px 0; border-radius:8px; cursor:pointer; transition:.15s;
+  }
+  .seg button:hover{color:var(--ink)}
+  .seg button.on{background:#2a3140; color:#fff; box-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .link{
+    display:inline-flex; align-items:center; gap:6px; color:#7fb2ff; text-decoration:none; font-size:12.5px;
+  }
+  .link:hover{text-decoration:underline}
+  .note{border-top:1px solid var(--line); padding-top:14px; font-size:11.5px; color:#6f7a8b; line-height:1.75}
+  kbd{background:#1e242e; border:1px solid #2c3441; border-radius:4px; padding:1px 5px; font-size:11px}
+
+  @media (max-width: 900px){
+    body{flex-direction:column; gap:20px; padding:20px}
+    .panel{width:min(390px,92vw)}
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="device" id="device">
+      <div class="screen">
+        <iframe id="frame" src="/" title="手机端原型"></iframe>
+        <div class="status">
+          <span id="clock">9:41</span>
+          <span class="island"></span>
+          <span class="sig">
+            <span class="bars"><i></i><i></i><i></i><i></i></span>
+            <span class="bat"><i></i></span>
+          </span>
+        </div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+    <div class="cap">点一下设备即可直接操作 · <b id="sizeLabel">390 × 844</b></div>
+  </div>
+
+  <div class="panel">
+    <div>
+      <h1>手机外壳预览</h1>
+      <p>用真实浏览器视口模拟手机尺寸，里面跑的就是控制面下发的同一份原型，接口、审批链路都是真的。</p>
+    </div>
+
+    <div class="group">
+      <span class="lbl">机型尺寸</span>
+      <div class="seg" id="sizes">
+        <button data-w="390" data-h="844" class="on">标准</button>
+        <button data-w="360" data-h="780">小屏</button>
+        <button data-w="430" data-h="932">大屏</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="lbl">打开</span>
+      <a class="link" href="/" target="_blank" rel="noopener">在新标签直接打开原型 ↗</a>
+    </div>
+
+    <div class="note">
+      这是浏览器内的设备外壳，不是 Android 模拟器。<br>
+      窗口小的时候会自动等比缩放；想看满屏效果，用 <kbd>Ctrl</kbd> + <kbd>+</kbd> 缩放或直接在新标签打开。
+    </div>
+  </div>
+
+<script>
+  const device = document.getElementById('device');
+  const frame = document.getElementById('frame');
+  const clock = document.getElementById('clock');
+  const sizeLabel = document.getElementById('sizeLabel');
+  let W = 390, H = 844;
+
+  function tick(){
+    const d = new Date();
+    clock.textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  tick(); setInterval(tick, 20000);
+
+  // 按可用高度等比缩放，保证整机完整可见
+  function fit(){
+    const pad = 120;
+    const scale = Math.min(1, (window.innerHeight - pad) / (H + 24), (window.innerWidth - 420) / (W + 24));
+    device.style.transform = 'scale(' + Math.max(0.45, scale) + ')';
+  }
+
+  document.getElementById('sizes').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    document.querySelectorAll('#sizes button').forEach((x) => x.classList.toggle('on', x === b));
+    W = +b.dataset.w; H = +b.dataset.h;
+    device.style.width = W + 'px';
+    device.style.height = H + 'px';
+    sizeLabel.textContent = W + ' × ' + H;
+    fit();
+  });
+
+  window.addEventListener('resize', fit);
+  fit();
+
+  // 设备内点击后把焦点交回 iframe，键盘事件才能进得去
+  device.addEventListener('pointerdown', () => setTimeout(() => frame.focus(), 0), true);
+</script>
+</body>
+</html>
