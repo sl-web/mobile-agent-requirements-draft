@@ -102,6 +102,7 @@ mobile-agent/
 
 ## 文档
 
+- **[mobile-agent-requirements-draft.md](mobile-agent-requirements-draft.md)** — 需求文档草案 v0.1：问题定义、场景、能力边界、验收预期
 - **[mobile-agent-system-design.md](mobile-agent-system-design.md)** — 系统实现方案：架构、状态机、数据模型、接口契约、安全实现、验收映射、排期
 - **[mobile-agent/README.md](mobile-agent/README.md)** — 实现说明：章节对照表、三条不变量的测试位置、与文档的偏差及原因
 
