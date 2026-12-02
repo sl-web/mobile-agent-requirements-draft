@@ -224,6 +224,8 @@ export function createHttpServer(app) {
     '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
     '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
     '/phone': ['phone.html', 'text/html; charset=utf-8'],
+    // 别名：手输地址时很容易带上 .html，别让它掉进 JSON 404
+    '/phone.html': ['phone.html', 'text/html; charset=utf-8'],
     // PWA：manifest 与 service worker
     '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json; charset=utf-8'],
     '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
