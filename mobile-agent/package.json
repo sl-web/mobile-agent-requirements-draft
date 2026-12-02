@@ -16,6 +16,7 @@
     "seed": "node --disable-warning=ExperimentalWarning scripts/seed.js",
     "demo": "node --disable-warning=ExperimentalWarning scripts/demo.js",
     "serve": "node --disable-warning=ExperimentalWarning scripts/serve.js",
+    "cert": "bash scripts/make-cert.sh",
     "fresh": "rm -rf data && npm run seed"
   },
   "engines": {

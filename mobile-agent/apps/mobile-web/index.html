@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>任务助理 · 手机端原型</title>
+<title>任务助理 · 移动端</title>
+
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#2563EB">
+<meta name="description" content="在手机上指挥电脑上的 Agent 完成工程任务，危险操作先审批">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="任务助理">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -18,5 +29,24 @@
   <div class="sheet-mask" id="mask"><div class="sheet" id="sheet"></div></div>
 </div>
 <script src="/app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function (reg) {
+      reg.addEventListener('updatefound', function () {
+        var sw = reg.installing;
+        if (!sw) return;
+        sw.addEventListener('statechange', function () {
+          if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+            sw.postMessage('skip-waiting');
+          }
+        });
+      });
+    }).catch(function (e) {
+      console.warn('service worker 注册失败（需 HTTPS 或 localhost）：', e.message);
+    });
+  });
+}
+</script>
 </body>
 </html>

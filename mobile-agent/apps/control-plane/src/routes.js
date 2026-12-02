@@ -3,6 +3,7 @@
  * 约定：所有写操作都必须带幂等键或本身幂等；所有响应都带最新状态，客户端不做业务态推断。
  */
 import http from 'node:http';
+import https from 'node:https';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -51,7 +52,7 @@ async function readJson(req) {
 }
 
 export function createHttpServer(app) {
-  const { db, keys, pairing, approvals, tasks, notifier, gateway, dataDir } = app;
+  const { db, keys, pairing, approvals, tasks, notifier, gateway, dataDir, tls } = app;
   const routes = [];
 
   const add = (method, pattern, handler, opts = {}) => {
@@ -223,9 +224,16 @@ export function createHttpServer(app) {
     '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
     '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
     '/phone': ['phone.html', 'text/html; charset=utf-8'],
+    // PWA：manifest 与 service worker
+    '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json; charset=utf-8'],
+    '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
+    '/icon.svg': ['icon.svg', 'image/svg+xml'],
+    '/icon-192.png': ['icon-192.png', 'image/png'],
+    '/icon-512.png': ['icon-512.png', 'image/png'],
+    '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
   };
 
-  const server = http.createServer(async (req, res) => {
+  const handler = async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
 
     if (req.method === 'OPTIONS') {
@@ -242,7 +250,15 @@ export function createHttpServer(app) {
       const [file, type] = staticFiles[url.pathname];
       try {
         const body = readFileSync(join(WEB_ROOT, file));
-        res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
+        const isAsset = url.pathname.endsWith('.png') || url.pathname.endsWith('.svg');
+        const headers = {
+          'content-type': type,
+          // 图标可长缓存；HTML/JS/CSS 必须 no-store，否则改了前端看不到效果
+          'cache-control': isAsset ? 'public, max-age=604800' : 'no-store',
+        };
+        // sw.js 位于根路径，显式声明作用域，避免部署到子路径时被收窄
+        if (url.pathname === '/sw.js') headers['service-worker-allowed'] = '/';
+        res.writeHead(200, headers);
         res.end(body);
       } catch {
         res.writeHead(404);
@@ -264,7 +280,14 @@ export function createHttpServer(app) {
       console.error('[cp] 未处理异常:', err);
       json(res, 500, { error: 'INTERNAL', message: err.message });
     }
-  });
+  };
+
+  // 有证书就走 HTTPS：service worker 只在安全上下文里注册，
+  // 手机通过局域网 IP 访问时必须 HTTPS，否则「添加到主屏」不可用。
+  const server = tls ? https.createServer(tls, handler) : http.createServer(handler);
+
+  // 暴露 handler，便于同一份路由再挂一个 HTTPS 监听（双端口共存）
+  server.wbHandler = handler;
 
   return server;
 }

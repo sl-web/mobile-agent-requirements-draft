@@ -5,7 +5,7 @@
 本仓库包含两部分：一份**系统实现方案**（`mobile-agent-system-design.md`，15 章，含完整 DDL、14 个接口契约、8 个状态转移校验、AC-01～AC-17 验收映射），以及据此实现的**可运行 P0 系统**（`mobile-agent/`）。
 
 ```
-Node.js >= 22.5 · 零运行时依赖 · 69 项测试 · 无需 npm install
+Node.js >= 22.5 · 零运行时依赖 · 76 项测试 · 无需 npm install
 ```
 
 ---
@@ -67,7 +67,7 @@ cd mobile-agent
 node -v            # 需 >= 22.5（用到内置 node:sqlite）
 
 npm run demo       # 端到端：一句话 → 计划 → 批准 → 拦截 → 完成 → 合并
-npm test           # 69 项测试
+npm test           # 76 项测试
 ```
 
 体验手机端原型：
@@ -76,6 +76,8 @@ npm test           # 69 项测试
 npm run serve      # 一条命令起控制面 + 执行端，首次自动初始化
 # 打开 http://127.0.0.1:4320/
 ```
+
+**装到手机上**：先 `npm run cert` 生成局域网证书，再 `npm run serve`，然后让手机信任 `certs/ca.crt` 并访问 `https://<本机IP>:4443/`，浏览器菜单里选「添加到主屏幕」。移动端是 PWA：全屏启动、无地址栏、断网可用。详见 [mobile-agent/README.md](mobile-agent/README.md)。
 
 首页是**收件箱**（不是聊天列表）。点右下角 `+` 发起任务，或点「危险示例」看一次真实的 L3 拦截：批准需要**长按 1 秒**，松手后还有 **10 秒倒计时**可反悔——危险动作不该被一次误触执行。
 
@@ -94,7 +96,7 @@ mobile-agent/
 │   ├── executor/       守护进程：策略引擎 / worktree / 驱动 / hook 桥
 │   └── mobile-web/     手机端原型（无构建步骤）
 ├── demo-project/   演示用最小项目（含一个真实的 500 缺陷）
-├── tests/          69 项测试
+├── tests/          76 项测试
 └── README.md       实现细节、与设计文档的偏差对照
 ```
 
@@ -110,7 +112,7 @@ mobile-agent/
 1. **Claude Code hook 契约未在真机验证** — `hook-bridge.js` 同时输出两套字段并 fail-closed，但没在真实 CLI 上跑过。这是整个安全模型的支点，上真机第一件事应是写 20 行探针验证 `rm` 能否被 deny。
 2. **推送是模拟的** — P0 用「落库 + 客户端轮询」代替 APNs/FCM，`notify.js` 的 `transport` 是替换点。
 3. **产物明文落盘** — `artifacts.enc_algo='none'` 是预留字段，端到端加密未接。单机自用可接受，数据出本机必须补。
-4. **移动端是浏览器原型** — 交互约束已按设计实现，但未迁到 React Native / Expo。
+4. **移动端是 PWA，不是原生 App** — 可装主屏、可离线、全屏启动；但 iOS 的 Web Push 要求 16.4+ 且能力弱于原生，后台唤醒与角标需要迁到 RN/Expo 或 Flutter 才能补齐。
 
 ## License
 
